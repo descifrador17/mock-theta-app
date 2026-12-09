@@ -7,6 +7,8 @@ errors, slow or failing responses, a live view that drops.
 Your iPhone talks to it exactly like a THETA (Open Spherical Camera Web API at `192.168.1.1:80`), so
 the iOS app needs no changes.
 
+![Mock THETA main window: camera switch, model, server status and one-click test presets](screenshots/main.png)
+
 ## Prerequisites
 
 | You need | Why | Check |
@@ -127,6 +129,19 @@ appears in the app's **Log**.
 Storage-full, battery-too-low and blocking camera errors make `camera.takePicture` fail with
 HTTP 503 `serviceUnavailable` ("Storage full", "Battery too low", "Camera error: …"). Ricoh doesn't
 document the real camera's error for these.
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Faults pane: response delay, random failures, force a command to fail, never answer, cut downloads, session timeout, camera busy](screenshots/faults.png) | ![Files pane: captured 360° images with thumbnails](screenshots/files.png) |
+| **Faults:** delays, random failures, force any command to fail or hang | **Files:** what's on the "camera", with delete and Reveal in Finder |
+| ![Log pane: every request with status and timing; a request not documented for the Z1 is flagged](screenshots/log.png) | ![Setup pane: server status, the 192.168.1.1 button and iPhone steps](screenshots/setup.png) |
+| **Log:** every request and response; ⚠ marks requests the chosen model doesn't document | **Setup:** server status, the 192.168.1.1 button and the iPhone steps |
+
+A capture as your app receives it, a 360° equirectangular image (shown smaller here):
+
+![A captured 360° equirectangular test image stamped MOCK THETA, capture number, time and HDR](screenshots/capture.jpg)
 
 ## Without an iPhone
 
