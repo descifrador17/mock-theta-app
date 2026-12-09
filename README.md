@@ -7,25 +7,103 @@ errors, slow or failing responses, a live view that drops.
 Your iPhone talks to it exactly like a THETA (Open Spherical Camera Web API at `192.168.1.1:80`), so
 the iOS app needs no changes.
 
-## Build and run
+## Prerequisites
+
+| You need | Why | Check |
+|---|---|---|
+| A Mac on macOS 14 (Sonoma) or later | the app's minimum | `sw_vers -productVersion` |
+| Xcode 16 or later (Swift 6), opened once to accept its licence | builds the app and runs the tests | `swift --version` shows 6.x |
+| The Mac's Wi-Fi on and joined to the same network as the iPhone | the iPhone reaches the Mac over Wi-Fi | |
+| A network that is **not** itself 192.168.1.x | the Mac adds 192.168.1.1 as an extra address | `ipconfig getifaddr en0` doesn't start with `192.168.1.` |
+| Nothing else on the Mac using port 80 | the mock camera serves on port 80, like a real THETA | `sudo lsof -iTCP:80 -sTCP:LISTEN` prints nothing |
+| An admin password for the Mac | adding the 192.168.1.1 address | |
+| An iPhone with the app you're testing | | |
+
+What the scripts use:
+
+- `scripts/build-app.sh`: `bash`, `swift`, `codesign`. All come with macOS and Xcode.
+- `scripts/smoke.sh`: `bash`, `curl`, `xxd`, `jq`. All built into macOS 15+; on macOS 14 install jq
+  with `brew install jq`.
+
+If `swift --version` fails or shows Swift 5 although Xcode 16+ is installed, point the tools at it:
+`sudo xcode-select -s /Applications/Xcode.app`. There are no third-party Swift packages to fetch.
+
+## Run it, end to end
+
+### 1. Build
 
 ```bash
+git clone https://github.com/descifrador17/mock-theta-app.git
+cd mock-theta-app
+swift test                    # optional: runs the unit and server tests
 scripts/build-app.sh          # → build/MockTheta.app
-open build/MockTheta.app
 ```
 
-Requires macOS 14+ and Xcode (Swift 6). No third-party dependencies.
+### 2. Launch
 
-## Connect your iPhone
+```bash
+open build/MockTheta.app      # or drag it to /Applications first
+```
 
-1. In the app: **Setup › Make this Mac 192.168.1.1** (asks for your admin password).
-2. iPhone on the same Wi-Fi: Settings › Wi-Fi › ⓘ › Configure IP › **Manual**:
-   IP `192.168.1.10`, Subnet `255.255.255.0`, Router `192.168.1.1`.
-3. Check in Safari on the iPhone: `http://192.168.1.1/osc/info` shows the camera's JSON. Run your app.
-4. When done: Configure IP back to **Automatic**, and **Setup › Remove** on the Mac.
+On first launch macOS may ask about:
 
-If step 3 fails, your router probably isolates Wi-Fi clients. The Setup screen also describes a
-Mac-hotspot alternative (not verified on macOS 26).
+- **Bluetooth:** allow it if you want the Mac to show up as a THETA in Bluetooth scans. Denying is fine.
+- **Incoming network connections** (only if the macOS firewall is on): click **Allow**, or the iPhone
+  can't connect. A rebuilt app may ask again.
+
+The header should show a green **Serving …**. If it shows "Can't listen on port 80", see
+Troubleshooting.
+
+### 3. Check it from the Mac
+
+```bash
+curl http://127.0.0.1/osc/info          # the camera's JSON
+scripts/smoke.sh http://127.0.0.1       # SMOKE OK RICOH THETA Z1 (…)
+```
+
+### 4. Give the Mac the camera's address
+
+In the app, click **Setup › Make this Mac 192.168.1.1** and enter your admin password. The header
+shows **192.168.1.1 ready**. The address stays until you click **Remove**, reboot, or the Mac joins
+another network. Check with `curl http://192.168.1.1/osc/info`.
+
+### 5. Point the iPhone at it
+
+On the iPhone: Settings › Wi-Fi › ⓘ next to the same network › Configure IP › **Manual**:
+IP Address `192.168.1.10`, Subnet Mask `255.255.255.0`, Router `192.168.1.1`. Save.
+
+While it's set like this the iPhone has no internet over Wi-Fi, just like on a real THETA's Wi-Fi.
+
+### 6. Check from the iPhone
+
+Open `http://192.168.1.1/osc/info` in Safari. You should see the camera's JSON, and the request
+appears in the app's **Log**.
+
+### 7. Test your app
+
+- Pick the model under **Camera**. THETA S and SC use sessions; V, Z1, X and SC2 don't.
+- Run your app's flow: connect → live view → capture → download → delete.
+- Click a preset in the header (Low battery, Storage full, …) or change any control. Changes apply
+  immediately; nothing needs restarting.
+- Watch **Log** for every request and response. ⚠ marks requests Ricoh doesn't document for the
+  chosen model.
+
+### 8. Clean up
+
+- iPhone: set Configure IP back to **Automatic**.
+- Mac: click **Setup › Remove** (rebooting also removes the address).
+
+### Troubleshooting
+
+- **"Can't listen on port 80":** another program has the port. Find it with
+  `sudo lsof -iTCP:80 -sTCP:LISTEN`, quit it (the built-in Apache: `sudo apachectl stop`), then
+  click **Setup › Retry**.
+- **Safari on the iPhone can't open 192.168.1.1:** check that both header dots are green, the iPhone
+  is on the same Wi-Fi as the Mac, and the firewall allows MockTheta (System Settings › Network ›
+  Firewall › Options). Guest and office networks often stop devices from talking to each other; try
+  another network, or the Mac-hotspot alternative on the Setup screen (not verified on macOS 26).
+- **Your network already uses 192.168.1.x:** the Mac's extra address would clash with your router.
+  Use another network or the Mac-hotspot alternative.
 
 ## What it does
 
