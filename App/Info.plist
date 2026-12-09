@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>dev.mocktheta.app</string>
+    <key>CFBundleName</key><string>Mock THETA</string>
+    <key>CFBundleDisplayName</key><string>Mock THETA</string>
+    <key>CFBundleExecutable</key><string>MockTheta</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSBluetoothAlwaysUsageDescription</key><string>Mock THETA advertises over Bluetooth so it shows up as a THETA camera in scans.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>Mock THETA serves the THETA camera API to your iPhone on the local network.</string>
+</dict>
+</plist>
